@@ -350,11 +350,11 @@ export function Header({ categories }: { categories: Category[] }) {
       <div className="sticky top-0 z-40 bg-surface shadow-head">
         <div className="container-site flex h-14 items-center gap-3 md:h-16 lg:gap-6">
           {!isHome && <span className="hidden md:block"><StoreTabs /></span>}
-          <SearchBox className="hidden flex-1 md:block" />
-          <button onClick={() => setMobileSearch(true)} className="flex h-11 flex-1 items-center gap-3 rounded-xl border-2 border-brand-search/80 px-3 text-left text-[#717478] md:hidden" aria-label="Open search">
-            <Search className="h-5 w-5" /><span className="truncate">Search for Products, Brands and More</span>
+          <SearchBox className="hidden min-w-0 flex-1 md:block" />
+          <button onClick={() => setMobileSearch(true)} className="flex h-11 min-w-0 flex-1 items-center gap-3 rounded-xl border-2 border-brand-search/80 px-3 text-left text-[#717478] md:hidden" aria-label="Open search">
+            <Search className="h-5 w-5 shrink-0" /><span className="truncate">Search for Products, Brands and More</span>
           </button>
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden shrink-0 items-center gap-1 md:flex">
             <AccountMenu />
             <Link href="/seller/register" className="hidden h-10 items-center gap-2 rounded-lg px-3 text-base hover:bg-page xl:flex"><Store className="h-5 w-5" />Become a Seller</Link>
             <MoreMenu />

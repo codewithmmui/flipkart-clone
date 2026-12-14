@@ -40,6 +40,7 @@
     "sharp@0.35.6": true
   },
   "overrides": {
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "postcss": "8.5.35"
   }
 }

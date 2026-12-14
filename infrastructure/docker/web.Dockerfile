@@ -29,6 +29,8 @@ ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/apps/storefront/.next/standalone ./
 COPY --from=build --chown=node:node /app/apps/storefront/.next/static ./apps/storefront/.next/static
 COPY --from=build --chown=node:node /app/apps/storefront/public ./apps/storefront/public
+# The runtime only needs `node`: drop the npm/corepack bundled with the base image (and their CVEs).
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --retries=10 CMD wget -qO- http://127.0.0.1:3000/api/healthz || exit 1

@@ -34,7 +34,7 @@
     "eslint-config-next": "15.5.29",
     "jest": "29.7.0",
     "jest-environment-jsdom": "29.7.0",
-    "postcss": "8.5.6",
+    "postcss": "8.5.35",
     "tailwindcss": "3.4.17",
     "ts-jest": "29.4.4",
     "typescript": "5.9.3"

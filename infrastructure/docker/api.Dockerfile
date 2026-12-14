@@ -39,7 +39,9 @@ COPY packages/shared/package.json packages/shared/
 COPY packages/database/package.json packages/database/
 COPY apps/api/package.json apps/api/
 COPY apps/storefront/package.json apps/storefront/
-RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
+# @prisma/client lists the Prisma CLI as an optional peer (lockfile: devOptional), which drags in its config deps.
+# The runtime only needs the generated client, and the API has no native optional deps, so skip all three groups.
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --omit=optional --omit=peer --ignore-scripts --no-audit --no-fund \
     -w @kartzy/api -w @kartzy/database -w @kartzy/shared
 
 # ── runtime ──
@@ -54,7 +56,9 @@ COPY --from=build /app/packages/database/dist packages/database/dist
 COPY --from=build /app/apps/api/package.json apps/api/
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY infrastructure/docker/api-entrypoint.sh /usr/local/bin/api-entrypoint
-RUN chmod 0755 /usr/local/bin/api-entrypoint \
+# The runtime only needs `node`: drop the npm/corepack bundled with the base image (and their CVEs).
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+ && chmod 0755 /usr/local/bin/api-entrypoint \
  && mkdir -p /app/uploads /app/secrets /app/apps/api/outbox \
  && chown -R node:node /app/uploads /app/secrets /app/apps/api/outbox
 USER node

@@ -59,6 +59,8 @@ jobs:
       NEXT_PUBLIC_API_URL: /api
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       DEMO_EXPOSE_OTP: 'true'
+      # The e2e suite signs in many times from one IP; the production default (a few per minute) would throttle it.
+      AUTH_RATE_LIMIT_PER_MIN: '300'
       SIM_STEP_SECONDS: '60'
     steps:
       - uses: actions/checkout@v4
