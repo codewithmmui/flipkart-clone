@@ -102,7 +102,7 @@ jobs:
       - name: Build images
         run: docker compose build
       - name: Trivy scan (API image)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: kartzy-api
           format: table
@@ -110,7 +110,7 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
       - name: Trivy scan (storefront image)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: kartzy-web
           format: table
@@ -118,7 +118,7 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
       - name: Trivy config scan (Dockerfiles, compose, Terraform)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: config
           scan-ref: .

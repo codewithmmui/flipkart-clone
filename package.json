@@ -18,7 +18,7 @@
     "lint": "npm run lint -w @kartzy/api && npm run lint -w @kartzy/storefront",
     "typecheck": "npm run typecheck -w @kartzy/api && npm run typecheck -w @kartzy/storefront",
     "test": "npm run test -w @kartzy/shared && npm run test -w @kartzy/api && npm run test -w @kartzy/storefront",
-    "test:integration": "node --test --test-concurrency=1 tests/integration/",
+    "test:integration": "node --test --test-concurrency=1 tests/integration/*.test.mjs",
     "test:e2e": "playwright test --config tests/playwright.config.ts",
     "test:visual": "playwright test --config tests/playwright.config.ts visual/"
   },
