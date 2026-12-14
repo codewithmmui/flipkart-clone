@@ -1,0 +1,38 @@
+9780062315007|The Alchemist|Paulo Coelho|Fiction
+9780735211292|Atomic Habits|James Clear|Self-Help
+9780857197689|The Psychology of Money|Morgan Housel|Business & Finance
+9781612680194|Rich Dad Poor Dad|Robert T. Kiyosaki|Business & Finance
+9780671027032|How to Win Friends and Influence People|Dale Carnegie|Self-Help
+9780132350884|Clean Code|Robert C. Martin|Technology
+9780262033848|Introduction to Algorithms|Thomas H. Cormen|Technology
+9780547928227|The Hobbit|J.R.R. Tolkien|Fiction
+9780451524935|1984|George Orwell|Fiction
+9780061120084|To Kill a Mockingbird|Harper Lee|Fiction
+9780743273565|The Great Gatsby|F. Scott Fitzgerald|Fiction
+9780141439518|Pride and Prejudice|Jane Austen|Fiction
+9780439708180|Harry Potter and the Sorcerer's Stone|J.K. Rowling|Children's Books
+9780060850524|Brave New World|Aldous Huxley|Fiction
+9780316769488|The Catcher in the Rye|J.D. Salinger|Fiction
+9780399590504|Educated|Tara Westover|Self-Help
+9780062457714|The Subtle Art of Not Giving a F*ck|Mark Manson|Self-Help
+9781250301697|The Silent Patient|Alex Michaelides|Fiction
+9780307887894|The Lean Startup|Eric Ries|Business & Finance
+9780804139298|Zero to One|Peter Thiel|Business & Finance
+9780374533557|Thinking, Fast and Slow|Daniel Kahneman|Self-Help
+9780062316097|Sapiens|Yuval Noah Harari|Self-Help
+9781455586691|Deep Work|Cal Newport|Self-Help
+9780201633610|Design Patterns|Erich Gamma|Technology
+9780135957059|The Pragmatic Programmer|David Thomas|Technology
+9781491950357|Building Microservices|Sam Newman|Technology
+9781449373320|Designing Data-Intensive Applications|Martin Kleppmann|Technology
+9780064400558|Charlotte's Web|E.B. White|Children's Books
+9780142410370|Matilda|Roald Dahl|Children's Books
+9780142410318|Charlie and the Chocolate Factory|Roald Dahl|Children's Books
+9780394800011|The Cat in the Hat|Dr. Seuss|Children's Books
+9780399226908|The Very Hungry Caterpillar|Eric Carle|Children's Books
+9780593135204|Project Hail Mary|Andy Weir|Fiction
+9781501161933|It Ends with Us|Colleen Hoover|Fiction
+9780525559474|The Midnight Library|Matt Haig|Fiction
+9781591846352|Start with Why|Simon Sinek|Business & Finance
+9780066620992|Good to Great|Jim Collins|Business & Finance
+9781982137274|Ikigai|Hector Garcia|Self-Help

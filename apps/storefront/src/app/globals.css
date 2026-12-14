@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --page: 241 243 246;
+  --surface: 255 255 255;
+  --ink: 33 33 33;
+  --muted: 107 110 114;
+  --brand-text: 31 99 214;
+  --good-text: 46 125 50;
+  --line: 224 224 224;
+  color-scheme: light;
+}
+.dark {
+  --page: 18 18 20;
+  --surface: 30 31 34;
+  --ink: 232 232 232;
+  --muted: 150 150 155;
+  --brand-text: 110 165 255;
+  --good-text: 102 187 106;
+  --line: 58 58 62;
+  color-scheme: dark;
+}
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-page text-ink font-sans text-sm antialiased; }
+img { -webkit-user-drag: none; }
+a { -webkit-tap-highlight-color: transparent; }
+
+@layer components {
+  .container-site { @apply mx-auto w-full max-w-site px-2 sm:px-4 lg:px-8; }
+  .card { @apply bg-surface shadow-card; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 h-10 text-sm font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+  .btn-cart { @apply btn bg-cart text-white uppercase font-semibold h-12 text-base shadow-card; }
+  .btn-buy { @apply btn bg-buy text-white uppercase font-semibold h-12 text-base shadow-card; }
+  .btn-outline { @apply btn border border-line bg-surface text-ink hover:border-brand hover:text-brand; }
+  .input { @apply h-10 w-full rounded-sm border border-line bg-surface px-3 text-sm outline-none focus:border-brand placeholder:text-muted; }
+  .label { @apply mb-1 block text-xs font-medium text-muted; }
+  .rating-badge { @apply inline-flex items-center gap-0.5 rounded-[3px] bg-good px-1.5 py-px text-xs font-medium text-white; }
+  .section-title { @apply text-[22px] font-semibold leading-tight text-ink; }
+  .link { @apply text-brand hover:underline; }
+  .skeleton { @apply relative overflow-hidden bg-line/50 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 before:to-transparent; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}

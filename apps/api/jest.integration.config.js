@@ -1,0 +1,1 @@
+module.exports = { rootDir: '.', testRegex: 'test/.*\\.e2e-spec\\.ts$', transform: { '^.+\\.ts$': 'ts-jest' }, testEnvironment: 'node', testTimeout: 30000 };

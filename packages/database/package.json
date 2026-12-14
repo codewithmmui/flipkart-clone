@@ -1,0 +1,28 @@
+{
+  "name": "@kartzy/database",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.json",
+    "generate": "prisma generate",
+    "migrate": "prisma migrate deploy",
+    "migrate:dev": "prisma migrate dev",
+    "seed": "tsx seed/seed.ts",
+    "seed:if-empty": "tsx seed/seed-if-empty.ts",
+    "reset": "prisma migrate reset --force --skip-seed && tsx seed/seed.ts",
+    "postinstall": "prisma generate"
+  },
+  "prisma": { "seed": "tsx seed/seed.ts" },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "bcryptjs": "3.0.3"
+  },
+  "devDependencies": {
+    "prisma": "6.19.3",
+    "tsx": "^4.19.0",
+    "typescript": "5.9.3",
+    "@types/node": "22.20.8"
+  }
+}

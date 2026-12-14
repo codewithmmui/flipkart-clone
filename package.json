@@ -1,0 +1,45 @@
+{
+  "name": "kartzy-marketplace",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Kartzy \u2014 an independent demonstration e-commerce marketplace (not affiliated with any real retailer).",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d postgres redis",
+    "db:migrate": "npm run migrate -w @kartzy/database",
+    "db:seed": "npm run seed -w @kartzy/database",
+    "db:reset": "npm run reset -w @kartzy/database",
+    "build": "npm run build -w @kartzy/shared && npm run build -w @kartzy/database && npm run build -w @kartzy/api && npm run build -w @kartzy/storefront",
+    "dev:api": "npm run start:dev -w @kartzy/api",
+    "dev:web": "npm run dev -w @kartzy/storefront",
+    "lint": "npm run lint -w @kartzy/api && npm run lint -w @kartzy/storefront",
+    "typecheck": "npm run typecheck -w @kartzy/api && npm run typecheck -w @kartzy/storefront",
+    "test": "npm run test -w @kartzy/shared && npm run test -w @kartzy/api && npm run test -w @kartzy/storefront",
+    "test:integration": "node --test --test-concurrency=1 tests/integration/",
+    "test:e2e": "playwright test --config tests/playwright.config.ts",
+    "test:visual": "playwright test --config tests/playwright.config.ts visual/"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "allowScripts": {
+    "prisma@6.19.3": true,
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true,
+    "unrs-resolver@1.13.0": true,
+    "@scarf/scarf": false,
+    "@nestjs/core": false,
+    "sharp@0.35.6": true
+  },
+  "overrides": {
+    "sharp": "0.35.6"
+  }
+}

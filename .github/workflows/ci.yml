@@ -1,0 +1,170 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+  SCARF_ANALYTICS: 'false'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  lint-typecheck-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npm run build -w @kartzy/shared && npm run build -w @kartzy/database
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      # Blocks on critical advisories. High advisories that remain need major upgrades (Prisma 7,
+      # Next 16) and are reviewed in docs/TEST-REPORT.md#dependency-audit; the full report still prints.
+      - name: Dependency audit (production deps)
+        run: |
+          npm audit --omit=dev || true
+          npm audit --omit=dev --audit-level=critical
+
+  integration-e2e:
+    runs-on: ubuntu-latest
+    needs: lint-typecheck-unit
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: kartzy, POSTGRES_PASSWORD: ci_only_password, POSTGRES_DB: kartzy_app }
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U kartzy" --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ['6380:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://kartzy:ci_only_password@localhost:5433/kartzy_app?schema=public
+      REDIS_URL: redis://localhost:6380
+      WEB_ORIGIN: http://localhost:3000
+      API_PUBLIC_URL: http://localhost:4000
+      INTERNAL_API_URL: http://localhost:4000/api
+      NEXT_PUBLIC_API_URL: /api
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      DEMO_EXPOSE_OTP: 'true'
+      SIM_STEP_SECONDS: '60'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - name: Generate throwaway secrets for this run
+        run: |
+          for k in JWT_ACCESS_SECRET JWT_REFRESH_SECRET SANDBOX_GATEWAY_SECRET; do
+            v=$(openssl rand -hex 32); echo "::add-mask::$v"; echo "$k=$v" >> "$GITHUB_ENV"; done
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run db:migrate && npm run db:seed
+      - name: Start API and storefront
+        run: |
+          (cd apps/api && NODE_ENV=test node dist/main.js > ../../api.log 2>&1 &)
+          (cd apps/storefront && npx next start -p 3000 > ../../web.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf http://localhost:4000/api/health >/dev/null && curl -sf http://localhost:3000/api/healthz >/dev/null && exit 0; sleep 2; done; cat api.log web.log; exit 1
+      - run: npm run test:integration
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --config tests/playwright.config.ts e2e/
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            playwright-report
+            test-results
+            api.log
+            web.log
+          retention-days: 7
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: lint-typecheck-unit
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build images
+        run: docker compose build
+      - name: Trivy scan (API image)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: kartzy-api
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Trivy scan (storefront image)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: kartzy-web
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Trivy config scan (Dockerfiles, compose, Terraform)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+      - name: Smoke test the full stack
+        run: |
+          docker compose up -d
+          for i in $(seq 1 60); do curl -sf http://localhost/api/health && curl -sf http://localhost/ -o /dev/null && break; sleep 5; done
+          curl -sf http://localhost/api/health
+          curl -sf http://localhost/ -o /dev/null
+      - if: always()
+        run: docker compose logs --no-color > compose.log; docker compose down -v
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: compose-logs, path: compose.log, retention-days: 7 }
+
+  deploy:
+    # Push images to Amazon ECR and roll the ECS services. Runs only on main when the
+    # repository has AWS_DEPLOY_ROLE_ARN configured (OIDC; no long-lived AWS keys).
+    if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    needs: [integration-e2e, docker]
+    permissions:
+      contents: read
+      id-token: write
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push
+        env:
+          REG: ${{ steps.ecr.outputs.registry }}
+          TAG: ${{ github.sha }}
+        run: |
+          docker build -f infrastructure/docker/api.Dockerfile --target runner -t $REG/kartzy-api:$TAG .
+          docker build -f infrastructure/docker/api.Dockerfile --target migrator -t $REG/kartzy-migrate:$TAG .
+          docker build -f infrastructure/docker/web.Dockerfile --build-arg NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL }} -t $REG/kartzy-web:$TAG .
+          for i in api migrate web; do docker push $REG/kartzy-$i:$TAG; done
+      - name: Run migrations, then roll services
+        run: ./scripts/aws-deploy.sh "${{ github.sha }}"
+        env:
+          CLUSTER: ${{ vars.ECS_CLUSTER }}
+          REGION: ${{ vars.AWS_REGION }}
