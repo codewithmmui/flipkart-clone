@@ -514,8 +514,15 @@ async function main() {
     'customer@kartzy.demo   CUSTOMER  phone 9000000003 (OTP login also works)',
     `Gift card KZGC-DEMO-0001 PIN ${gcPin} (₹1,000, owned by customer@kartzy.demo)`,
   ].join('\n');
-  writeFileSync(join(process.env.SEED_CREDENTIALS_DIR || root, '.demo-credentials.txt'), creds + '\n', { mode: 0o600 });
-  console.log(`Demo credentials written to .demo-credentials.txt (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  const credPath = join(process.env.SEED_CREDENTIALS_DIR || root, '.demo-credentials.txt');
+  try {
+    writeFileSync(credPath, creds + '\n', { mode: 0o600 });
+    console.log(`Demo credentials written to ${credPath} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  } catch (e) {
+    // The output directory is an optional convenience mount; an unwritable one must
+    // not fail a seed that already populated the database.
+    console.warn(`Could not write ${credPath} (${(e as NodeJS.ErrnoException).code ?? e}). Credentials:\n${creds}`);
+  }
 }
 
 main().catch((e) => { console.error(e); process.exit(1); }).finally(() => prisma.$disconnect());
