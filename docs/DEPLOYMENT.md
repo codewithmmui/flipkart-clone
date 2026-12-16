@@ -14,7 +14,7 @@ docker compose up --build -d
 |---|---|---|
 | `postgres` | postgres:16-alpine | Data, in the `pgdata` volume. Published on host port 5433 for local tools. |
 | `redis` | redis:7-alpine | Cache, append-only persistence (`redisdata` volume). Published on host port 6380. |
-| `migrate` | `infrastructure/docker/api.Dockerfile`, target `migrator` | One-shot: `prisma migrate deploy`, then seeds only if the database has no products. Writes demo account details to `./demo-output/`. |
+| `migrate` | `infrastructure/docker/api.Dockerfile`, target `migrator` | One-shot: `prisma migrate deploy`, then seeds only if the database has no products. Writes demo account details to `./demo-output/` (and to the container log if that mount is not writable). |
 | `api` | same Dockerfile, target `runner` | NestJS on :4000 as a non-root user. Generates missing secrets into the `secrets` volume on first start. |
 | `web` | `infrastructure/docker/web.Dockerfile` | Next.js standalone server on :3000 as a non-root user. |
 | `nginx` | nginx:1.27-alpine | Port 80 (`HTTP_PORT` to change). Routes `/api` and `/uploads` to the API and the rest to web. Adds gzip, edge rate limits and immutable caching of `/_next/static`. |
