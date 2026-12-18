@@ -133,16 +133,19 @@ export class CatalogService {
         .sort((a, b) => (scores!.get(b) ?? 0) - (scores!.get(a) ?? 0)).slice((page - 1) * pageSize, page * pageSize);
       const found = await this.prisma.product.findMany({ where: { id: { in: ids } }, select: cardSelect });
       rows = ids.map((id) => found.find((f) => f.id === id)!).filter(Boolean);
-    } else if (sort === 'price_asc' || sort === 'price_desc') {
+    } else if (sort === 'price_asc' || sort === 'price_desc' || sort === 'discount') {
       // Flash-sale deltas change the price the customer sees, so the stored price
-      // cannot be used for ordering: the list would not be monotonic and page
-      // boundaries would drift. Rank on the effective price, then page.
-      const dir = sort === 'price_desc' ? -1 : 1;
-      const priced = await this.prisma.product.findMany({ where, select: { id: true, price: true } });
+      // (and the stored discount) cannot be used for ordering: the list would not be
+      // monotonic and page boundaries would drift. Rank on the effective value, then page.
+      const priced = await this.prisma.product.findMany({ where, select: { id: true, price: true, mrp: true } });
       const deltas = await this.pricing.flashDeltas(priced.map((r) => r.id));
       const ids = priced
-        .map((r) => ({ id: r.id, price: this.pricing.apply(r.price, deltas.get(r.id)?.delta) }))
-        .sort((a, b) => dir * (a.price - b.price) || a.id.localeCompare(b.id))
+        .map((r) => {
+          const price = this.pricing.apply(r.price, deltas.get(r.id)?.delta);
+          // Lower key sorts first: cheapest, dearest or biggest discount.
+          return { id: r.id, key: sort === 'price_asc' ? price : sort === 'price_desc' ? -price : -(r.mrp - price) / r.mrp };
+        })
+        .sort((a, b) => a.key - b.key || a.id.localeCompare(b.id))
         .slice((page - 1) * pageSize, page * pageSize)
         .map((r) => r.id);
       const found = await this.prisma.product.findMany({ where: { id: { in: ids } }, select: cardSelect });

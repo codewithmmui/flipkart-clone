@@ -6,8 +6,8 @@
 import { PrismaClient, Prisma, OrderStatus, PaymentMethod } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { randomBytes, randomUUID } from 'crypto';
-import { readFileSync, writeFileSync } from 'fs';
-import { join } from 'path';
+import { chownSync, readFileSync, statSync, writeFileSync } from 'fs';
+import { dirname, join } from 'path';
 import { CATEGORY_TREE, mapSubcategory, HOUSE_BRAND_BY_SUB, PALETTES, INDIAN_NAMES, CITIES, PINCODES } from './catalog';
 
 const prisma = new PrismaClient();
@@ -517,6 +517,8 @@ async function main() {
   const credPath = join(process.env.SEED_CREDENTIALS_DIR || root, '.demo-credentials.txt');
   try {
     writeFileSync(credPath, creds + '\n', { mode: 0o600 });
+    // In Docker the seed runs as root; give the file to whoever owns the bind-mounted folder.
+    if (process.getuid?.() === 0) { const { uid, gid } = statSync(dirname(credPath)); chownSync(credPath, uid, gid); }
     console.log(`Demo credentials written to ${credPath} (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   } catch (e) {
     // The output directory is an optional convenience mount; an unwritable one must
