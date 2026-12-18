@@ -4,7 +4,8 @@
 ARG NODE_IMAGE=node:22-alpine
 
 FROM ${NODE_IMAGE} AS base
-RUN apk add --no-cache openssl libc6-compat
+# apk upgrade pulls Alpine security fixes newer than the node base image (e.g. busybox).
+RUN apk upgrade --no-cache && apk add --no-cache openssl libc6-compat
 ENV SCARF_ANALYTICS=false NEXT_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1
 WORKDIR /app
 
